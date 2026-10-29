@@ -36,6 +36,25 @@ Recommended additions when the private port is on the internet:
 
 Connect your local agent to `https://api.example.com/mcp` as described in [[MCP server]].
 
+## On Easypanel
+
+[Easypanel](https://easypanel.io) builds tralha from this repository and serves it over HTTPS through its own Traefik, so the bundled Caddy is not needed.
+
+1. In an Easypanel project, open **Templates → Create from Schema**.
+2. Paste the contents of [`deploy/easypanel/schema.json`](https://github.com/Lusqinha/tralha/blob/develop/deploy/easypanel/schema.json) and create.
+3. Wait for the first build, then open the service's console and run:
+
+   ```sh
+   tralha key create admin --scope '*:admin'
+   tralha bucket create pr-assets
+   ```
+
+The schema creates one app service built from `master`, the branch that only receives releases. The service domain serves the API, the MCP server and the panel; `files-` plus the same domain serves links. Data lives in a volume mounted at `/data`, and the container runs with every Linux capability dropped.
+
+The service has no published ports, so only Traefik reaches it. Because of that, `TRALHA_FORWARDED_ALLOW_IPS` safely trusts the private address ranges Traefik connects from, and tralha sees real client IPs and HTTPS.
+
+To restrict the panel, add `TRALHA_ADMIN_ALLOWED_IPS` in the service's environment tab. Zero-downtime deploys are off, so an update briefly stops the service instead of running two copies against the same SQLite database.
+
 ## With your own proxy
 
 Any reverse proxy works if it terminates TLS, forwards `X-Forwarded-For` and `X-Forwarded-Proto`, and sends one hostname to port 8000 and another to port 8001. Set `TRALHA_FORWARDED_ALLOW_IPS` to the address the proxy connects from: `127.0.0.1` when it runs on the host, or its network when it runs in another container. If that value is wrong, tralha logs the proxy's IP instead of the client's and may issue panel cookies without the Secure flag.
