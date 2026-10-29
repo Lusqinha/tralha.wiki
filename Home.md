@@ -15,4 +15,4 @@ The [README](https://github.com/Lusqinha/tralha#readme) covers installation and 
 
 ## Version
 
-These pages describe tralha 0.1.0. Changes between versions are listed in [CHANGELOG.md](https://github.com/Lusqinha/tralha/blob/master/CHANGELOG.md).
+These pages describe tralha 0.2.0. Changes between versions are listed in [CHANGELOG.md](https://github.com/Lusqinha/tralha/blob/master/CHANGELOG.md).
